@@ -2,7 +2,7 @@
 
 This repository contains the Solana programs and retained local test harnesses for the Heirloom Token-2022 system.
 
-Heirloom is a closed-loop Token-2022 market. The BASE mint can only move through the audited AMM rails or through the receipt-backed listing/sale path enforced by the transfer hook. Rewards are funded by sell-side fees and accounted for entirely on-chain.
+Heirloom is a closed-loop Token-2022 market for `$HEIR`. The `$HEIR` mint can only move through the audited AMM rails or through the receipt-backed listing/sale path enforced by the transfer hook. Rewards are funded by sell-side fees and accounted for entirely on-chain.
 
 ## Mainnet Addresses
 
@@ -10,7 +10,7 @@ Heirloom is a closed-loop Token-2022 market. The BASE mint can only move through
 |---|---|
 | `transfer_hook` | `De4LhsB3fCYUkRosygSYpgWgAqK68d1JRFyXcUggw68r` |
 | `closed_loop_amm` | `CF3jLS1fUijzYX242z6CKuuxjRBigmXpyExBJ7rALoom` |
-| BASE mint | `BhqNXebe1Lgn4Kptwm6axSe7NDQg89SCgy8aA8MthEir` |
+| `$HEIR` Token-2022 mint | `BhqNXebe1Lgn4Kptwm6axSe7NDQg89SCgy8aA8MthEir` |
 | Main pool | `E4PWXbbfqekDC3z5djMq3HTwF6sSYzuHjAGeS1AZSoV7` |
 | Reward state | `8SaRx4Hi4neutdpTQJcD3aNNGmHRTNaVewUrmwoUBXaa` |
 
@@ -18,7 +18,7 @@ Heirloom is a closed-loop Token-2022 market. The BASE mint can only move through
 
 | Program | Source | Purpose |
 |---|---|---|
-| `transfer_hook` | `programs/transfer-hook` | Token-2022 transfer hook for BASE transfer policy, receipt transfer policy, AMM-authored transfer intents, cohort reward accounting, position settlement, and receipt age carry. |
+| `transfer_hook` | `programs/transfer-hook` | Token-2022 transfer hook for `$HEIR` transfer policy, receipt transfer policy, AMM-authored transfer intents, cohort reward accounting, position settlement, and receipt age carry. |
 | `closed_loop_amm` | `programs/closed-loop-amm` | Closed-loop AMM with launch curve, post-graduation constant-product mode, buy and sell fees, receipt mint/burn, listings, fee buybacks, reward-vault funding, and permissionless reward claims. |
 
 ## System Overview
@@ -67,22 +67,22 @@ TradeState:      ["trade-state", base_mint, owner]
 
 ## Transfer Policy
 
-The BASE mint uses the `transfer_hook` program. Direct arbitrary BASE transfers are rejected.
+The `$HEIR` mint uses the `transfer_hook` program. Direct arbitrary `$HEIR` transfers are rejected.
 
-Allowed BASE movement:
+Allowed `$HEIR` movement:
 
-- AMM buy: BASE vault to buyer.
-- AMM sell: user to BASE vault, authorized by a hook-owned `TransferIntent` PDA created by the AMM in the same transaction.
+- AMM buy: pool base vault to buyer.
+- AMM sell: user to pool base vault, authorized by a hook-owned `TransferIntent` PDA created by the AMM in the same transaction.
 - Receipt-backed sale/listing rail: whole-position transfer with an active receipt and AMM instruction-sysvar validation.
 
 The hook also protects the receipt NFT rail. Receipt mints are Token-2022 mints with the hook installed, and direct receipt transfers are rejected unless the current instruction is an AMM sale/listing instruction.
 
 ## Heirloom Positions
 
-A wallet can hold an active Heirloom position once its canonical BASE ATA balance is above the fixed threshold:
+A wallet can hold an active Heirloom position once its canonical `$HEIR` Token-2022 ATA balance is above the fixed threshold:
 
 ```text
-100,000 BASE units with 6 decimals = 100,000_000000 raw units
+100,000 $HEIR with 6 decimals = 100,000_000000 raw units
 ```
 
 The hook records that position in `VintagePosition`:
@@ -97,9 +97,9 @@ The hook records that position in `VintagePosition`:
 - NFT mode
 - lifetime earned
 
-The receipt NFT is the visible ownership rail for listing and sale flows. It is not the reward ledger itself; the hook position and live canonical BASE ATA are the accounting source of truth.
+The receipt NFT is the visible ownership rail for listing and sale flows. It is not the reward ledger itself; the hook position and live canonical `$HEIR` ATA are the accounting source of truth.
 
-If a holder sells below threshold or burns/shrinks their BASE balance, the hook removes or rebases their reward share. A later remint starts fresh unless the transfer is a valid receipt-backed age-carry sale path.
+If a holder sells below threshold or burns/shrinks their `$HEIR` balance, the hook removes or rebases their reward share. A later remint starts fresh unless the transfer is a valid receipt-backed age-carry sale path.
 
 ## Reward Cohorts
 
@@ -133,19 +133,19 @@ Sell path:
 - A short-term cooldown component can add up to 5%.
 - A depth/price-impact component can add up to 5%.
 - Total sell tax is capped at 10%.
-- The tax is split into BASE burn and quote-side reward funding according to the AMM sell accounting.
+- The tax is split into `$HEIR` burn and quote-side reward funding according to the AMM sell accounting.
 - Seller reward share is removed before reward distribution, so a seller does not receive their own sell fee.
 
 Launch mode:
 
-- The AMM starts on a launch curve with a fixed BASE reserve and tracked quote reserve.
+- The AMM starts on a launch curve with a fixed `$HEIR` reserve and tracked quote reserve.
 - After the target sold allocation is reached, the pool graduates to post-bonding constant-product behavior.
 - Oversized final buys can complete the launch allocation and continue into post-bonding accounting.
 
 NFT/listing rail:
 
-- Listings snapshot the seller's receipt, BASE amount, and origin slot.
-- Fills re-check receipt ownership, live BASE balance, floor price, and buyer receipt occupancy.
+- Listings snapshot the seller's receipt, `$HEIR` amount, and origin slot.
+- Fills re-check receipt ownership, live `$HEIR` balance, floor price, and buyer receipt occupancy.
 - Listed purchases carry the Heirloom age to the buyer, reset buyer cooldown/trade state, and run the NFT sale fee buyback/burn path.
 
 ## Completed Migration
