@@ -1,0 +1,27 @@
+.anchor/
+target/
+node_modules/
+test-ledger/
+.DS_Store
+
+# Local secrets and generated deployment material.
+.env
+.env.*
+keypair.json
+*-keypair.json
+*-buffer-keypair.json
+payer.json
+wallet.json
+id.json
+deploy.json
+authority.json
+*.pem
+*.key
+mainnet-runs/
+devnet-runs/
+rollback/
+*.log
+
+# LiteSVM fixture binaries are generated locally from source.
+litesvm-harness/tests/fixtures/*.so
+!litesvm-harness/tests/fixtures/.gitkeep
